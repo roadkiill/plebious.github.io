@@ -3,376 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Plebious</title>
+  <title>Plebious — Goodbye</title>
   <style>
+    * { box-sizing: border-box; }
     :root {
-      --bg:#0f1220; --card:#161a2b; --accent:#7dd3fc;
-      --muted:#a3aed0; --text:#e6e9ff; --danger:#ef4444;
+      --bg: #090512;
+      --panel: #130b24;
+      --purple: #9b4dff;
+      --pink: #ff38d1;
+      --cyan: #35e7ff;
+      --muted: #b7a9ca;
     }
-    * { box-sizing:border-box; }
     body {
-      margin:0; padding:20px; min-height:100vh;
-      font-family:Arial, sans-serif; color:var(--text);
-      background:linear-gradient(180deg,#0b0e1a,#090c17);
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      color: #f6edff;
+      background:
+        radial-gradient(ellipse at 50% 0%, #32105b 0%, transparent 48%),
+        radial-gradient(ellipse at 100% 100%, #151044 0%, transparent 45%),
+        var(--bg);
+      font-family: Arial, sans-serif;
     }
-    .wrap { max-width:900px; margin:0 auto; }
-    .card { background:var(--card); border:1px solid #1f2440; border-radius:12px; overflow:hidden; }
-    .section { padding:14px; border-bottom:1px solid #1f2440; }
-    .section:last-child { border-bottom:0; }
-    .row { display:flex; align-items:center; gap:9px; }
-    .title { font-size:25px; font-weight:bold; }
-    .muted { color:var(--muted); font-size:12px; }
-    label { display:block; color:var(--muted); font-size:12px; margin-bottom:6px; }
-    input {
-      min-width:0; width:100%; padding:11px 12px; border-radius:8px;
-      background:#0e1222; border:1px solid #262c4f; color:var(--text);
-      outline:none;
+    .window {
+      width: min(700px, 100%);
+      overflow: hidden;
+      background: linear-gradient(155deg, #1a1030, #0e091b 72%);
+      border: 1px solid #8b43d9;
+      box-shadow: 0 0 12px #9b4dff66, 0 0 42px #8d31e633;
     }
-    input::placeholder { color:#6b7196; }
-    button {
-      padding:10px 14px; border-radius:8px; border:1px solid #2a3163;
-      background:#1b2150; color:var(--text); font-weight:bold; cursor:pointer;
+    .titlebar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 15px;
+      background: #211238;
+      border-bottom: 1px solid #6733a1;
+      color: #e9d7ff;
+      font-size: 13px;
+      letter-spacing: .4px;
     }
-    button:hover { background:#232a6a; }
-    button:disabled { opacity:.5; cursor:not-allowed; }
-    .primary { background:#176b91; border-color:#2386b3; }
-    .primary:hover { background:#1d7da8; }
-    #messages {
-      height:min(58vh,560px); min-height:260px; overflow-y:auto;
-      padding:8px; background:#0b0f20; border:1px solid #1b2144; border-radius:8px;
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 8px var(--pink); }
+    .dot:nth-child(2) { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+    .dot:nth-child(3) { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .brand { margin-left: 7px; }
+    main { text-align: center; padding: 48px 34px 38px; }
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px #35e7ff88;
     }
-    .msg {
-      display:grid; gap:5px; padding:10px 12px; margin:8px;
-      background:#0e1329; border:1px solid #20264a; border-radius:8px;
-      overflow-wrap:anywhere;
+    h1 {
+      margin: 15px 0 16px;
+      font-size: clamp(30px, 6vw, 44px);
+      letter-spacing: -1.5px;
+      color: #fff;
+      text-shadow: 0 0 9px #c47aff, 0 0 25px #a33cff88;
     }
-    .msg.you { background:#10183a; border-color:#2b375f; }
-    .meta { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:12px; }
-    .name { color:var(--accent); font-weight:bold; }
-    .msg-image { max-width:min(360px,100%); max-height:260px; border-radius:7px; cursor:pointer; }
-    .notice {
-      margin:14px 0; padding:12px 14px; border:1px solid #34536c;
-      border-radius:8px; background:#101d30; line-height:1.5;
+    p {
+      max-width: 520px;
+      margin: 10px auto;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
     }
-    .notice a { color:#8bdcff; font-weight:bold; }
-    .countdown { margin-top:13px; padding-top:11px; border-top:1px solid #34536c; }
-    .countdown-label { color:#a3aed0; font-size:10px; letter-spacing:1.4px; margin-bottom:6px; }
-    #countdown { font-size:clamp(20px,4vw,27px); font-weight:bold; font-variant-numeric:tabular-nums; color:#8bdcff; }
-    .composer { display:flex; gap:8px; }
-    .composer input { flex:1; }
-    #gifPanel { margin-top:10px; }
-    .gif-search { display:flex; gap:8px; margin-bottom:10px; }
-    #gifResults {
-      display:grid; grid-template-columns:repeat(auto-fill,minmax(105px,1fr));
-      gap:8px; max-height:250px; overflow-y:auto;
+    .divider {
+      height: 1px;
+      max-width: 420px;
+      margin: 30px auto;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--pink), transparent);
+      box-shadow: 0 0 10px #a54cff99;
     }
-    .gif-item { width:100%; aspect-ratio:1; object-fit:cover; border-radius:7px; cursor:pointer; }
-    .gif-item:hover { outline:2px solid var(--accent); }
-    .center { max-width:390px; margin:12vh auto 0; padding:24px; text-align:center; }
-    .center .stack { display:grid; gap:12px; text-align:left; }
-    #errorMessage { color:#ff8888; display:none; margin-top:12px; }
-    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
-    @media(max-width:560px) {
-      body { padding:10px; }
-      .composer { flex-wrap:wrap; }
-      .composer input { flex-basis:100%; }
-      .top { align-items:flex-start; flex-direction:column; }
+    .link {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 12px 25px;
+      color: #fff;
+      font-weight: bold;
+      text-decoration: none;
+      background: linear-gradient(100deg, #7e35d5, #c02cae);
+      border: 1px solid #e18cff;
+      box-shadow: 0 0 12px #a13cff88, inset 0 0 10px #ffffff18;
+      transition: filter .15s, transform .15s;
     }
+    .link:hover { filter: brightness(1.2); transform: translateY(-2px); }
+    .foot { margin-top: 32px; color: #77668f; font-size: 11px; letter-spacing: 1px; }
+    @media (max-width: 480px) { main { padding: 38px 20px 30px; } }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <section id="verificationScreen" class="card center">
-      <div class="title">Plebious</div>
-      <p class="muted">Choose a username to join the chat.</p>
-      <div class="stack">
-        <div>
-          <label for="displayNameInput">Username</label>
-          <input id="displayNameInput" type="text" maxlength="20" placeholder="e.g. Onion">
-        </div>
-        <button id="enterChatBtn" class="primary">Join chat</button>
-      </div>
-      <div id="errorMessage">Please enter a username.</div>
-    </section>
-
-    <section id="mainApp" style="display:none">
-      <header class="top">
-        <div>
-          <div class="title">Plebious</div>
-          <div id="conn" class="muted">● Connecting…</div>
-        </div>
-        <div class="muted">The classic chat, kept simple.</div>
-      </header>
-
-      <div class="notice">
-        <strong>Plebious is shutting down December 10, 2026.</strong><br>
-        This is one of my older chat projects, and I'm moving on to a newer, easier-to-maintain app.
-        PyChat is free, built with Python, and lets you create an account or continue as a guest.
-        <a href="https://roadkiill.github.io/PyChat/" target="_blank" rel="noopener noreferrer">Get PyChat here</a>.
-        <div class="countdown">
-          <div class="countdown-label">TIME LEFT UNTIL PLEBIOUS CLOSES</div>
-          <div id="countdown" aria-live="polite">Calculating…</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section row">
-          <div style="flex:1">
-            <label for="displayName">Display name</label>
-            <input id="displayName" type="text" maxlength="20" placeholder="Your name">
-          </div>
-          <button id="saveNameBtn">Save</button>
-        </div>
-        <div class="section">
-          <div id="messages" aria-live="polite" aria-label="Chat messages"></div>
-        </div>
-        <div class="section">
-          <div class="composer">
-            <input id="messageInput" type="text" maxlength="500" placeholder="Type a message and press Enter…">
-            <button id="gifBtn" title="Choose a GIF">GIFs</button>
-            <button id="sendBtn" class="primary">Send</button>
-          </div>
-          <div id="gifPanel" style="display:none">
-            <div class="gif-search">
-              <input id="gifSearchInput" type="text" placeholder="Search GIFs…">
-              <button id="gifSearchBtn">Search</button>
-            </div>
-            <div id="gifResults" class="muted">Loading GIFs…</div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
-    import {
-      getDatabase, ref, push, serverTimestamp, onChildAdded,
-      limitToLast, query, orderByChild, onValue
-    } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAUhiB3d042QEfM5qWdC5qYGt7hrcqKolc",
-      authDomain: "chatting-6cd81.firebaseapp.com",
-      databaseURL: "https://chatting-6cd81-default-rtdb.firebaseio.com",
-      projectId: "chatting-6cd81",
-      storageBucket: "chatting-6cd81.firebasestorage.app",
-      messagingSenderId: "584471983807",
-      appId: "1:584471983807:web:b71eb2ba2a071d311b380a",
-      measurementId: "G-53H0MM5V6M"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const CHAT_PASSWORD = "plebous123ous";
-    const GIPHY_KEY = "bDiYI9SyxC1DGIdqZe3ZdbnFsOHJGlBm";
-    const STORAGE_KEY = "pleb_chat_name";
-
-    function updateCountdown() {
-      const deadline = new Date("2026-12-10T00:00:00");
-      const remaining = deadline.getTime() - Date.now();
-      const display = $("countdown");
-      if (remaining <= 0) {
-        display.textContent = "Plebious has shut down.";
-        return;
-      }
-      const days = Math.floor(remaining / 86400000);
-      const hours = Math.floor((remaining % 86400000) / 3600000);
-      const minutes = Math.floor((remaining % 3600000) / 60000);
-      const seconds = Math.floor((remaining % 60000) / 1000);
-      display.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-    }
-     const messagesRef = ref(db, "messages");
-
-    const $ = id => document.getElementById(id);
-    const verificationScreen = $("verificationScreen");
-    const mainApp = $("mainApp");
-    const passwordInput = $("passwordInput");
-    const displayNameInput = $("displayNameInput");
-    const nameInput = $("displayName");
-    const msgInput = $("messageInput");
-    const listEl = $("messages");
-    const connEl = $("conn");
-    const gifPanel = $("gifPanel");
-    const gifResults = $("gifResults");
-    const gifSearchInput = $("gifSearchInput");
-
-    function getName() {
-      return (localStorage.getItem(STORAGE_KEY) || "").trim();
-    }
-
-    function showError(message) {
-      $("errorMessage").textContent = message;
-      $("errorMessage").style.display = "block";
-    }
-
-    function enterChat() {
-      const name = displayNameInput.value.trim();
-      if (!name) {
-        $("errorMessage").textContent = "Please enter a username.";
-        $("errorMessage").style.display = "block";
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, name);
-      showMain(name);
-    }
-
-    function showMain(name) {
-      verificationScreen.style.display = "none";
-      mainApp.style.display = "block";
-      nameInput.value = name;
-      initializeChat();
-    }
-
-    $("enterChatBtn").addEventListener("click", enterChat);
-    displayNameInput.addEventListener("keydown", e => { if (e.key === "Enter") enterChat(); });
-
-    $("saveNameBtn").addEventListener("click", () => {
-      const name = nameInput.value.trim();
-      if (!name) return alert("Enter a display name first.");
-      localStorage.setItem(STORAGE_KEY, name);
-      connEl.textContent = "Name saved";
-    });
-
-    function formatTime(timestamp) {
-      const date = new Date(timestamp);
-      return date.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
-    }
-
-    function addMessage(data) {
-      const item = document.createElement("div");
-      item.className = "msg" + (data.name === getName() ? " you" : "");
-
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      const name = document.createElement("span");
-      name.className = "name";
-      name.textContent = data.name || "anon";
-      const time = document.createElement("span");
-      time.textContent = data.timestamp ? formatTime(data.timestamp) : "…";
-      meta.append(name, document.createTextNode(" · "), time);
-      item.appendChild(meta);
-
-      if (data.text) {
-        const text = document.createElement("div");
-        text.textContent = data.text;
-        item.appendChild(text);
-      }
-      if (data.imageData) {
-        const image = document.createElement("img");
-        image.src = data.imageData;
-        image.alt = "GIF";
-        image.className = "msg-image";
-        image.addEventListener("click", () => window.open(data.imageData, "_blank", "noopener"));
-        item.appendChild(image);
-      }
-
-      listEl.appendChild(item);
-      listEl.scrollTop = listEl.scrollHeight;
-    }
-
-    async function sendMessage(imageData = null) {
-      const name = getName();
-      const text = msgInput.value.trim();
-      if (!name) return alert("Set your display name first.");
-      if (!text && !imageData) return;
-
-      try {
-        const message = { name, timestamp: serverTimestamp() };
-        if (text) message.text = text;
-        if (imageData) message.imageData = imageData;
-        await push(messagesRef, message);
-        msgInput.value = "";
-        msgInput.focus();
-      } catch (error) {
-        console.error(error);
-        alert("Failed to send. Check your connection.");
-      }
-    }
-
-    $("sendBtn").addEventListener("click", () => sendMessage());
-    msgInput.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        sendMessage();
-      }
-    });
-
-    async function fetchGifs(endpoint) {
-      gifResults.textContent = "Loading GIFs…";
-      try {
-        const response = await fetch(endpoint);
-        if (!response.ok) throw new Error("GIF search failed");
-        const data = await response.json();
-        gifResults.innerHTML = "";
-        if (!data.data || !data.data.length) {
-          gifResults.textContent = "No GIFs found.";
-          return;
-        }
-        data.data.forEach(gif => {
-          const image = document.createElement("img");
-          image.src = gif.images.fixed_width_small.url;
-          image.alt = gif.title || "GIF";
-          image.className = "gif-item";
-          image.addEventListener("click", () => {
-            sendMessage(gif.images.original.url);
-            gifPanel.style.display = "none";
-            $("gifBtn").textContent = "GIFs";
-          });
-          gifResults.appendChild(image);
-        });
-      } catch (error) {
-        console.error(error);
-        gifResults.textContent = "Couldn't load GIFs. Try again.";
-      }
-    }
-
-    function loadTrendingGifs() {
-      fetchGifs(`https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_KEY}&limit=24&rating=pg`);
-    }
-    function searchGifs() {
-      const query = gifSearchInput.value.trim();
-      if (!query) return loadTrendingGifs();
-      fetchGifs(`https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&q=${encodeURIComponent(query)}&limit=24&rating=pg`);
-    }
-
-    $("gifBtn").addEventListener("click", () => {
-      const opening = gifPanel.style.display === "none";
-      gifPanel.style.display = opening ? "block" : "none";
-      $("gifBtn").textContent = opening ? "Close GIFs" : "GIFs";
-      if (opening) {
-        loadTrendingGifs();
-        gifSearchInput.focus();
-      }
-    });
-    $("gifSearchBtn").addEventListener("click", searchGifs);
-    gifSearchInput.addEventListener("keydown", e => { if (e.key === "Enter") searchGifs(); });
-
-    let initialized = false;
-    function initializeChat() {
-      if (initialized) return;
-      initialized = true;
-
-      onValue(ref(db, ".info/connected"), snapshot => {
-        connEl.textContent = snapshot.val() ? "● Online" : "● Offline";
-      });
-
-      const recentMessages = query(messagesRef, orderByChild("timestamp"), limitToLast(200));
-      onChildAdded(recentMessages, snapshot => {
-        const data = snapshot.val() || {};
-        if (data.timestamp && typeof data.timestamp === "object") data.timestamp = Date.now();
-        addMessage(data);
-      });
-    }
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-
-    if (getName()) {
-      showMain(getName());
-    } else {
-      displayNameInput.focus();
-    }
-  </script>
+  <section class="window">
+    <header class="titlebar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="brand">PLEBIOUS // SYSTEM MESSAGE</span>
+    </header>
+    <main>
+      <div class="eyebrow">Service status · December 10, 2026</div>
+      <h1>Plebious has shut down.</h1>
+      <p>Thanks to everyone who used Plebious, made friends, and spent time chatting here. The servers are now offline.</p>
+      <div class="divider"></div>
+      <p>If you're looking for somewhere new to chat, PyChat is available below.</p>
+      <a class="link" href="https://roadkiill.github.io/PyChat/" target="_blank" rel="noopener noreferrer">GET PYCHAT</a>
+      <div class="foot">PLEBIOUS · OFFLINE</div>
+    </main>
+  </section>
 </body>
 </html>
